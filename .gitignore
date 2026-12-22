@@ -1,0 +1,6 @@
+config/local_dev.sqlite
+davindersales-byethost-deploy.zip
+.vercel/
+*.log
+.DS_Store
+Thumbs.db

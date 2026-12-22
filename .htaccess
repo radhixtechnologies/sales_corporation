@@ -1,0 +1,41 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve existing files & directories directly
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Dynamic XML Sitemap
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+    # Specific Pages
+    RewriteRule ^services/?$ services.php [L,QSA]
+    RewriteRule ^services/([a-zA-Z0-9-]+)/?$ category.php?slug=$1 [L,QSA]
+    RewriteRule ^services/([a-zA-Z0-9-]+)/([a-zA-Z0-9-]+)/?$ sub-category.php?category=$1&slug=$2 [L,QSA]
+    RewriteRule ^director-message/?$ director-message.php [L,QSA]
+    RewriteRule ^products/?$ products.php [L,QSA]
+    RewriteRule ^product/([a-zA-Z0-9-]+)/?$ product-detail.php?slug=$1 [L,QSA]
+    RewriteRule ^projects/?$ projects.php [L,QSA]
+    RewriteRule ^project/([a-zA-Z0-9-]+)/?$ project-detail.php?slug=$1 [L,QSA]
+    RewriteRule ^clients/?$ clients.php [L,QSA]
+    RewriteRule ^photo-gallery/?$ photo-gallery.php [L,QSA]
+    RewriteRule ^video-gallery/?$ video-gallery.php [L,QSA]
+    RewriteRule ^companies-tie-up/?$ companies-tie-up.php [L,QSA]
+    RewriteRule ^locations/?$ locations.php [L,QSA]
+    RewriteRule ^faqs/?$ faqs.php [L,QSA]
+    RewriteRule ^blogs/?$ blogs.php [L,QSA]
+    RewriteRule ^blog/([a-zA-Z0-9-]+)/?$ blog-detail.php?slug=$1 [L,QSA]
+    RewriteRule ^contact-us/?$ contact-us.php [L,QSA]
+
+    # CMS Pages (about-us, mission-vision, why-choose-us, timing, etc.)
+    RewriteRule ^([a-zA-Z0-9-]+)/?$ page.php?slug=$1 [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
