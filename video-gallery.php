@@ -33,7 +33,7 @@ require_once __DIR__ . '/includes/banner.php';
               <?php if ($embed): ?>
                 <iframe src="<?= e($embed) ?>" title="<?= e($vid['title']) ?>" allowfullscreen loading="lazy"></iframe>
               <?php elseif ($vid['video_type'] === 'upload' && !empty($vid['video_file'])): ?>
-                <video controls poster="<?= e(mediaUrl($vid['thumbnail'])) ?>" preload="metadata">
+                <video controls poster="<?= e(mediaUrl($vid['thumbnail'])) ?>" preload="none">
                   <source src="<?= e(mediaUrl($vid['video_file'])) ?>">
                 </video>
               <?php else: ?>

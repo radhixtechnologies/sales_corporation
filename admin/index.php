@@ -3,13 +3,13 @@ $pageTitle = 'Dashboard';
 require_once __DIR__ . '/includes/header.php';
 
 $pdo = getDB();
-$counts = [
-    'products'  => (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn(),
-    'projects'  => (int) $pdo->query('SELECT COUNT(*) FROM projects')->fetchColumn(),
-    'blogs'     => (int) $pdo->query('SELECT COUNT(*) FROM blogs')->fetchColumn(),
-    'enquiries' => (int) $pdo->query('SELECT COUNT(*) FROM enquiries')->fetchColumn(),
-    'new_enq'   => (int) $pdo->query("SELECT COUNT(*) FROM enquiries WHERE status = 'new'")->fetchColumn(),
-];
+$counts = $pdo->query("SELECT
+    (SELECT COUNT(*) FROM products) AS products,
+    (SELECT COUNT(*) FROM projects) AS projects,
+    (SELECT COUNT(*) FROM blogs) AS blogs,
+    COUNT(*) AS enquiries,
+    COUNT(CASE WHEN status = 'new' THEN 1 END) AS new_enq
+    FROM enquiries")->fetch();
 
 $recentEnquiries = $pdo->query('SELECT * FROM enquiries ORDER BY created_at DESC LIMIT 6')->fetchAll();
 

@@ -6,14 +6,17 @@ $settings = getSiteSettings();
 $metaTitle = $settings['default_meta_title'] ?? APP_NAME;
 $metaDescription = $settings['default_meta_description'] ?? '';
 
-$sliders  = $pdo->query('SELECT * FROM cover_sliders WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-$services = $pdo->query('SELECT * FROM products WHERE is_active = 1 AND is_featured_service = 1 ORDER BY sort_order ASC, id ASC LIMIT 6')->fetchAll();
-$about    = $pdo->query("SELECT * FROM pages WHERE slug = 'about-us' AND is_active = 1 LIMIT 1")->fetch();
-$whyCards = $pdo->query('SELECT * FROM why_choose_us WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 3')->fetchAll();
-$projects = $pdo->query('SELECT * FROM projects WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 3')->fetchAll();
-$blogs    = $pdo->query('SELECT * FROM blogs WHERE is_active = 1 ORDER BY published_date DESC, sort_order ASC LIMIT 3')->fetchAll();
-$clients  = $pdo->query('SELECT * FROM clients WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-$tieups   = $pdo->query('SELECT * FROM company_tieups WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+[$sliders, $services, $about, $whyCards, $projects, $blogs, $clients, $tieups] = publicRows('home', static function () use ($pdo): array {
+    $sliders  = $pdo->query('SELECT * FROM cover_sliders WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    $services = $pdo->query('SELECT * FROM products WHERE is_active = 1 AND is_featured_service = 1 ORDER BY sort_order ASC, id ASC LIMIT 6')->fetchAll();
+    $about    = $pdo->query("SELECT * FROM pages WHERE slug = 'about-us' AND is_active = 1 LIMIT 1")->fetch();
+    $whyCards = $pdo->query('SELECT * FROM why_choose_us WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 3')->fetchAll();
+    $projects = $pdo->query('SELECT * FROM projects WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 3')->fetchAll();
+    $blogs    = $pdo->query('SELECT * FROM blogs WHERE is_active = 1 ORDER BY published_date DESC, sort_order ASC LIMIT 3')->fetchAll();
+    $clients  = $pdo->query('SELECT * FROM clients WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    $tieups   = $pdo->query('SELECT * FROM company_tieups WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    return [$sliders, $services, $about, $whyCards, $projects, $blogs, $clients, $tieups];
+});
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -30,7 +33,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="carousel-inner">
       <?php foreach ($sliders as $i => $s): ?>
         <div class="carousel-item <?= $i === 0 ? 'active' : '' ?>">
-          <img src="<?= e(mediaUrl($s['image'])) ?>" alt="<?= imgAlt($s['image_alt'], $s['heading']) ?>" <?= $i > 0 ? 'loading="lazy"' : '' ?>>
+          <img src="<?= e(mediaUrl($s['image'])) ?>" alt="<?= imgAlt($s['image_alt'], $s['heading']) ?>" <?= $i > 0 ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
           <div class="hero-overlay">
             <div class="container">
               <div class="col-lg-8">

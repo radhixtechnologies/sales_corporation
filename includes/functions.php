@@ -67,7 +67,15 @@ function mediaUrl(?string $path, string $fallback = 'assets/images/placeholders/
     if (preg_match('#^https?://#i', $path)) {
         return $path;
     }
-    return BASE_URL . '/' . ltrim($path, '/');
+    $path = ltrim($path, '/');
+    if (preg_match('#^uploads/[\w-]+/[\w-]+\.jpg$#i', $path)) {
+        $original = ROOT_PATH . '/' . $path;
+        if (is_file($original . '.webp') && is_file($original)
+            && filemtime($original . '.webp') >= filemtime($original)) {
+            $path .= '.webp';
+        }
+    }
+    return BASE_URL . '/' . $path;
 }
 
 /**
@@ -159,4 +167,41 @@ function getMenuTree(): array
     }
     unset($item);
     return $tree;
+}
+
+// Cache only public database rows, never rendered HTML or session data.
+function publicCachePath(string $group): string
+{
+    $db = hash('sha256', DB_HOST . ':' . DB_PORT . '/' . DB_NAME);
+    return ROOT_PATH . "/config/$db-$group.public-cache";
+}
+
+function publicRows(string $group, callable $load): array
+{
+    if (getDB()->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') {
+        return $load();
+    }
+    $file = publicCachePath($group);
+    if (is_file($file) && @filemtime($file) > time() - 60) {
+        $rows = json_decode((string) @file_get_contents($file), true);
+        if (is_array($rows)) {
+            return $rows;
+        }
+    }
+    $rows = $load();
+    $json = json_encode($rows);
+    if ($json !== false && is_writable(dirname($file))) {
+        @file_put_contents($file, $json, LOCK_EX);
+    }
+    return $rows;
+}
+
+function clearPublicCache(): void
+{
+    foreach (['home', 'navigation', 'footer'] as $group) {
+        $file = publicCachePath($group);
+        if (is_file($file)) {
+            @unlink($file);
+        }
+    }
 }

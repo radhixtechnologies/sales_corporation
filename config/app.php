@@ -3,6 +3,11 @@
  * Application Configuration
  */
 
+if (PHP_SAPI !== 'cli' && extension_loaded('zlib') && !ini_get('zlib.output_compression')
+    && (!function_exists('apache_get_modules') || !in_array('mod_deflate', apache_get_modules(), true))) {
+    ini_set('zlib.output_compression', '4096');
+}
+
 if (!ob_get_level()) {
     ob_start();
 }

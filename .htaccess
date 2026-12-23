@@ -1,7 +1,32 @@
 Options -Indexes
 
+<FilesMatch "\.(sql|sqlite|public-cache)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(webp|jpg|jpeg|png|svg|woff2?)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=3600"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Precompressed vendor files for XAMPP without mod_deflate.
+    <IfModule mod_headers.c>
+        RewriteCond %{HTTP:Accept-Encoding} \bgzip\b [NC]
+        RewriteCond %{HTTP:Accept-Encoding} !gzip\s*;\s*q=0(\.0*)?(\s*,|$) [NC]
+        RewriteCond %{REQUEST_FILENAME}.gz -f
+        RewriteRule ^(assets/vendor/[^/]+\.(css|js))$ $1.gz [L]
+    </IfModule>
 
     # Serve existing files & directories directly
     RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -35,6 +60,20 @@ Options -Indexes
 </IfModule>
 
 <IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)(\.gz)?$">
+        Header merge Vary Accept-Encoding
+    </FilesMatch>
+    <FilesMatch "\.(css|js)\.gz$">
+        Header set Content-Encoding gzip
+        Header set Cache-Control "public, max-age=86400"
+        SetEnv no-gzip 1
+    </FilesMatch>
+    <FilesMatch "\.css\.gz$">
+        ForceType text/css
+    </FilesMatch>
+    <FilesMatch "\.js\.gz$">
+        ForceType application/javascript
+    </FilesMatch>
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"

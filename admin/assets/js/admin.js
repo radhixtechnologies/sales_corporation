@@ -58,7 +58,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Initialize CKEditor 5 on all .ckeditor fields
-  if (typeof ClassicEditor !== 'undefined') {
+  if (document.querySelector('textarea.ckeditor')) {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js';
+    script.onload = initializeEditors;
+    document.head.appendChild(script);
+  }
+
+  function initializeEditors() {
     window.__ckEditors = [];
     document.querySelectorAll('textarea.ckeditor').forEach((textarea) => {
       const uploadUrl = textarea.dataset.uploadUrl || 'ckeditor-upload.php';

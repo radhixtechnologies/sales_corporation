@@ -21,11 +21,11 @@ A responsive, SEO-friendly dynamic B2B business website built with **Core PHP 8+
 ## Setup on XAMPP (Local Windows/macOS)
 1. Copy the project folder into `C:\xampp\htdocs\trader` (or your `htdocs` root).
 2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), create a database named `trader_db` (or import `database.sql` directly — it creates `trader_db` automatically), and import `database.sql`.
+3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), create a database named `salescorporation` (or import `database.sql` directly — it creates `salescorporation` automatically), and import `database.sql`.
 4. Open `config/database.php` and verify:
    ```php
    define('DB_HOST', '127.0.0.1');
-   define('DB_NAME', 'trader_db');
+   define('DB_NAME', 'salescorporation');
    define('DB_USER', 'root');
    define('DB_PASS', '');
    ```

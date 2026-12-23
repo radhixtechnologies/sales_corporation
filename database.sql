@@ -6,8 +6,8 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE DATABASE IF NOT EXISTS `trader_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `trader_db`;
+CREATE DATABASE IF NOT EXISTS `salescorporation` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `salescorporation`;
 
 -- ----------------------------------------------------------------------------
 -- 1. Admins

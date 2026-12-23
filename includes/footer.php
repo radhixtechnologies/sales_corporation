@@ -1,9 +1,12 @@
 <?php
 $pdo = getDB();
 $settings = getSiteSettings();
-$footerCategories = $pdo->query('SELECT name, slug FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 6')->fetchAll();
-$footerAddresses  = $pdo->query('SELECT * FROM contact_addresses WHERE is_active = 1 AND show_in_footer = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-$footerTimings    = $pdo->query('SELECT * FROM timings WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+$footerCategories = array_slice($navCategories, 0, 6);
+[$footerAddresses, $footerTimings] = publicRows('footer', static function () use ($pdo): array {
+    $footerAddresses  = $pdo->query('SELECT * FROM contact_addresses WHERE is_active = 1 AND show_in_footer = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    $footerTimings    = $pdo->query('SELECT * FROM timings WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    return [$footerAddresses, $footerTimings];
+});
 
 // Active scheduled popup
 $today = date('Y-m-d');
@@ -177,7 +180,7 @@ $activePopup = $popupStmt->fetch();
   </div>
 <?php endif; ?>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= ASSETS_URL ?>/vendor/bootstrap.bundle.min.js"></script>
 <script src="<?= ASSETS_URL ?>/js/main.js"></script>
 </body>
 </html>

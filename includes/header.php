@@ -3,13 +3,16 @@ require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/csrf.php';
 
 $settings = getSiteSettings();
-$menuTree = getMenuTree();
 $pdo = getDB();
+[$menuTree, $navCategories, $navSubCatsRaw, $navProdsRaw] = publicRows('navigation', static function () use ($pdo): array {
+    $menuTree = getMenuTree();
 
-// Fetch active Category > Sub Category > Products for multi-level Products & Services menu
-$navCategories = $pdo->query('SELECT id, name, slug FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-$navSubCatsRaw = $pdo->query('SELECT id, category_id, name, slug FROM sub_categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-$navProdsRaw   = $pdo->query('SELECT id, category_id, sub_category_id, name, slug FROM products WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    // Fetch active Category > Sub Category > Products for multi-level Products & Services menu
+    $navCategories = $pdo->query('SELECT id, name, slug FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    $navSubCatsRaw = $pdo->query('SELECT id, category_id, name, slug FROM sub_categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    $navProdsRaw   = $pdo->query('SELECT id, category_id, sub_category_id, name, slug FROM products WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    return [$menuTree, $navCategories, $navSubCatsRaw, $navProdsRaw];
+});
 
 $navSubCatsByCat = [];
 foreach ($navSubCatsRaw as $sc) {
@@ -84,12 +87,10 @@ function navIcon(array $item): string
   <?php if (!empty($settings['favicon'])): ?>
     <link rel="icon" href="<?= e(mediaUrl($settings['favicon'])) ?>">
   <?php endif; ?>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="<?= ASSETS_URL ?>/css/style.css" rel="stylesheet">
+  <link rel="preload" href="<?= ASSETS_URL ?>/vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="<?= ASSETS_URL ?>/vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="<?= ASSETS_URL ?>/vendor/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="<?= ASSETS_URL ?>/css/style.css?v=3" rel="stylesheet">
   <style>
     :root {
       --brand-primary: <?= e($settings['primary_color'] ?? '#0b3c5d') ?>;
@@ -204,9 +205,9 @@ function navIcon(array $item): string
         <?php endforeach; ?>
       </ul>
 
-      <div class="d-flex align-items-center mt-2 mt-lg-0">
+      <div class="d-flex align-items-center flex-shrink-0 mt-2 mt-lg-0">
         <button type="button" class="btn btn-quote" data-bs-toggle="modal" data-bs-target="#getQuoteModal" data-quote-product="">
-          <i class="bi bi-chat-square-quote me-1"></i> <?= e($settings['quote_btn_text'] ?? 'Get Quote') ?>
+          <i class="bi bi-chat-square-quote"></i> <?= e($settings['quote_btn_text'] ?? 'Get Quote') ?>
         </button>
       </div>
     </div>

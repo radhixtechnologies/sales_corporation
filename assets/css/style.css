@@ -1,3 +1,24 @@
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../vendor/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../vendor/fonts/poppins-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../vendor/fonts/poppins-latin-700-normal.woff2") format("woff2");
+}
+
 :root {
   --brand-primary: #0b3c5d;
   --brand-primary-dark: #072840;
@@ -240,7 +261,30 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   }
 }
 
-/* Laptop (992px - 1199px) navbar fit */
+.site-navbar .btn-quote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .site-navbar .nav-link {
+    padding-inline: clamp(0.2rem, 5vw - 57px, 0.65rem) !important;
+  }
+  .site-navbar .btn-quote {
+    padding-inline: 0.9rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1120px) {
+  .site-navbar .nav-link .nav-icon {
+    display: none;
+  }
+}
+
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .site-navbar .navbar-brand img {
     max-height: 38px;

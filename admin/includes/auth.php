@@ -8,6 +8,10 @@ require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../includes/sanitizer.php';
 require_once __DIR__ . '/../../includes/upload.php';
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isAdminLoggedIn()) {
+    register_shutdown_function('clearPublicCache');
+}
+
 function isAdminLoggedIn(): bool
 {
     return !empty($_SESSION['admin_id']) && !empty($_SESSION['admin_username']);
