@@ -97,6 +97,35 @@ $activePopup = $popupStmt->fetch();
   </a>
 <?php endif; ?>
 
+<?php
+$mobileSection = match (basename($_SERVER['SCRIPT_NAME'])) {
+    'index.php' => 'Home',
+    'services.php', 'category.php', 'sub-category.php' => 'Services',
+    'products.php', 'product-detail.php' => 'Products',
+    'contact-us.php' => 'Contact',
+    default => ''
+};
+?>
+<nav class="mobile-tabs d-lg-none" aria-label="Quick navigation">
+  <?php foreach ([
+    ['Home', '', 'house-door'],
+    ['Services', 'services', 'grid'],
+    ['Get Quote', null, 'plus-lg'],
+    ['Products', 'products', 'box-seam'],
+    ['Contact', 'contact-us', 'headset']
+  ] as [$label, $route, $icon]): ?>
+    <?php if ($route === null): ?>
+      <button type="button" data-bs-toggle="modal" data-bs-target="#getQuoteModal" data-quote-product="" aria-haspopup="dialog">
+        <i class="bi bi-<?= $icon ?>" aria-hidden="true"></i><?= $label ?>
+      </button>
+    <?php else: ?>
+      <a href="<?= e(BASE_URL . '/' . $route) ?>" <?= $mobileSection === $label ? 'aria-current="page"' : '' ?>>
+        <i class="bi bi-<?= $icon ?>" aria-hidden="true"></i><?= $label ?>
+      </a>
+    <?php endif; ?>
+  <?php endforeach; ?>
+</nav>
+
 <!-- Get Quote Modal -->
 <div class="modal fade" id="getQuoteModal" tabindex="-1" aria-labelledby="getQuoteModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">

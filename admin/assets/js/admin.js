@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Check CKEditor instances for images missing alt text
       if (window.__ckEditors && window.__ckEditors.length > 0) {
         for (const editor of window.__ckEditors) {
+          if (editor.sourceElement.form !== form) continue;
           const data = editor.getData();
           const tmp = document.createElement('div');
           tmp.innerHTML = data;
@@ -57,30 +58,55 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Initialize CKEditor 5 on all .ckeditor fields
-  if (document.querySelector('textarea.ckeditor')) {
-    const script = document.createElement('script');
-    script.src = 'https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js';
-    script.onload = initializeEditors;
-    document.head.appendChild(script);
+  const fields = document.querySelectorAll('textarea.ckeditor');
+  if (!fields.length) return;
+
+  function showError(field) {
+    const notice = document.createElement('p');
+    notice.className = 'text-danger small';
+    notice.textContent = 'The formatting toolbar could not load. Reload the page or edit the HTML below.';
+    field.before(notice);
   }
 
-  function initializeEditors() {
+  const script = document.createElement('script');
+  script.src = document.querySelector('script[data-editor-src]').dataset.editorSrc;
+  script.onerror = () => fields.forEach(showError);
+  script.onload = () => {
     window.__ckEditors = [];
-    document.querySelectorAll('textarea.ckeditor').forEach((textarea) => {
-      const uploadUrl = textarea.dataset.uploadUrl || 'ckeditor-upload.php';
-      ClassicEditor.create(textarea, {
-        simpleUpload: {
-          uploadUrl: uploadUrl,
-          headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
-          }
-        }
-      })
-      .then((editor) => {
+    fields.forEach(async field => {
+      try {
+        const editor = await ClassicEditor.create(field, {
+          toolbar: {
+            items: ['heading', 'bold', 'italic', 'link', 'bulletedList', 'numberedList',
+                    'blockQuote', 'insertTable', 'uploadImage', 'undo', 'redo'],
+            shouldNotGroupWhenFull: true
+          },
+          extraPlugins: [function imageUploadAdapter(instance) {
+            instance.plugins.get('FileRepository').createUploadAdapter = loader => {
+              const controller = new AbortController();
+              return {
+                abort: () => controller.abort(),
+                async upload() {
+                  const data = new FormData();
+                  data.append('upload', await loader.file);
+                  data.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
+                  const response = await fetch(field.dataset.uploadUrl || 'ckeditor-upload.php', {
+                    method: 'POST', body: data, signal: controller.signal
+                  });
+                  const result = await response.json();
+                  if (!response.ok || !result.url) throw result.error?.message || 'Upload failed';
+                  return { default: result.url };
+                }
+              };
+            };
+          }]
+        });
         window.__ckEditors.push(editor);
-      })
-      .catch((err) => console.error('CKEditor init error:', err));
+      } catch (error) {
+        console.error(error);
+        showError(field);
+      }
     });
-  }
+  };
+  document.head.appendChild(script);
 });

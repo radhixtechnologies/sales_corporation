@@ -16,7 +16,7 @@ $flash = getFlash();
   <title><?= e($pageTitle ?? 'Dashboard') ?> | Admin Panel</title>
   <link href="<?= ASSETS_URL ?>/vendor/bootstrap.min.css" rel="stylesheet">
   <link href="<?= ASSETS_URL ?>/vendor/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="<?= ADMIN_URL ?>/assets/css/admin.css" rel="stylesheet">
+  <link href="<?= ADMIN_URL ?>/assets/css/admin.css?v=2" rel="stylesheet">
 </head>
 <body>
 <div class="admin-wrapper">
@@ -68,12 +68,12 @@ $flash = getFlash();
         <h5 class="mb-0 fw-bold text-dark"><?= e($pageTitle ?? 'Dashboard') ?></h5>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <a href="<?= BASE_URL ?>/" target="_blank" class="btn btn-outline-primary btn-sm">
-          <i class="bi bi-box-arrow-up-right me-1"></i> View Site
+        <a href="<?= BASE_URL ?>/" target="_blank" aria-label="View site" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-box-arrow-up-right me-1"></i> <span class="d-none d-sm-inline">View Site</span>
         </a>
         <div class="dropdown">
           <button class="btn btn-light btn-sm dropdown-toggle border" data-bs-toggle="dropdown">
-            <i class="bi bi-person-circle me-1"></i> <?= e($admin['name']) ?>
+            <i class="bi bi-person-circle me-1"></i> <span class="d-none d-sm-inline"><?= e($admin['name']) ?></span><span class="visually-hidden">Account menu</span>
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li><a class="dropdown-item" href="<?= ADMIN_URL ?>/site-settings.php"><i class="bi bi-gear me-2"></i>Settings</a></li>

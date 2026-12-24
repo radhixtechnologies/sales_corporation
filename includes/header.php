@@ -90,7 +90,7 @@ function navIcon(array $item): string
   <link rel="preload" href="<?= ASSETS_URL ?>/vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link href="<?= ASSETS_URL ?>/vendor/bootstrap.min.css" rel="stylesheet">
   <link href="<?= ASSETS_URL ?>/vendor/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="<?= ASSETS_URL ?>/css/style.css?v=3" rel="stylesheet">
+  <link href="<?= ASSETS_URL ?>/css/style.css?v=4" rel="stylesheet">
   <style>
     :root {
       --brand-primary: <?= e($settings['primary_color'] ?? '#0b3c5d') ?>;
